@@ -30,10 +30,15 @@ A zero-build Manifest V3 Chrome extension that plays a **continuous, looping ala
 
 ## Installation (Load Unpacked)
 
-1. Clone or download this repository to a local folder (e.g., `c:\xampp\htdocs\ringer`).
+1. Download the extension using either method:
+   - **Download ZIP:** [ringer-main.zip](https://github.com/sandipkc7/ringer/archive/refs/heads/main.zip) and extract it to a folder.
+   - **Git clone:**
+     ```bash
+     git clone https://github.com/sandipkc7/ringer.git
+     ```
 2. Open Google Chrome and go to `chrome://extensions`.
 3. Turn on **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the project folder.
+4. Click **Load unpacked** and select the extracted/cloned `ringer` folder.
 5. Click the puzzle-piece icon in Chrome's toolbar and **pin Ringer** for easy access.
 6. Open the **Ringer** popup and click **Test** (or open **Settings → Test & Unlock Audio**) once to verify sound playback.
 

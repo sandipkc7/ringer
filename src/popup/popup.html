@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ringer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../../icons/icon-32.png" alt="Ringer icon" class="brand-icon" width="28" height="28">
+        <div>
+          <h1 class="brand-title">Ringer</h1>
+          <span id="status-pill" class="status-pill status-monitoring">Monitoring</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable or pause Ringer">
+        <input type="checkbox" id="master-toggle" aria-label="Enable Ringer">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section id="audio-warning" class="banner banner-warning hidden" role="alert">
+      <div class="banner-body">
+        <strong>Audio blocked by Chrome</strong>
+        <p id="audio-warning-text">Click below to unlock and verify alarm playback.</p>
+      </div>
+      <button id="unlock-audio-btn" class="btn btn-warning btn-sm" type="button">
+        Enable &amp; Test Audio
+      </button>
+    </section>
+
+    <section id="ringing-banner" class="banner banner-ringing hidden" role="alert" aria-live="assertive">
+      <div class="banner-head">
+        <div class="ring-title">
+          <span class="pulse-dot"></span>
+          <strong id="ringing-heading">Alarm Ringing</strong>
+        </div>
+        <button id="stop-all-btn" class="btn btn-danger-solid btn-sm" type="button">Stop All</button>
+      </div>
+      <div id="ringing-list" class="ringing-list"></div>
+    </section>
+
+    <section id="pending-banner" class="banner banner-snooze hidden" role="status">
+      <div class="snooze-active-row">
+        <div>
+          <strong id="pending-heading">Alarm starting</strong>
+          <span id="pending-remaining" class="mono muted">00:00</span>
+        </div>
+        <button id="cancel-pending-btn" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <section id="snooze-active" class="banner banner-snooze hidden">
+      <div class="snooze-active-row">
+        <div>
+          <strong>Snoozed</strong>
+          <span id="snooze-remaining" class="mono muted">00:00</span>
+        </div>
+        <button id="resume-snooze-btn" class="btn btn-secondary btn-sm" type="button">Resume</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label">Quick Snooze</div>
+      <div class="snooze-row">
+        <button class="btn btn-chip" data-snooze="5" type="button">5 min</button>
+        <button class="btn btn-chip" data-snooze="15" type="button">15 min</button>
+        <button class="btn btn-chip" data-snooze="30" type="button">30 min</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field-row">
+        <label for="timeout-select" class="field-label">Idle Timeout</label>
+        <select id="timeout-select" class="select">
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="delay-select" class="field-label">Alarm Delay</label>
+        <select id="delay-select" class="select">
+          <option value="0">0s (Instant)</option>
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+      </div>
+
+      <div class="field-stack">
+        <label for="sound-select" class="field-label">Default Alarm Sound</label>
+        <div class="sound-row">
+          <select id="sound-select" class="select flex-1"></select>
+          <button id="preview-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+        </div>
+      </div>
+
+      <div class="field-stack">
+        <div class="volume-head">
+          <label for="volume-slider" class="field-label">Volume</label>
+          <span id="volume-value" class="mono muted">80%</span>
+        </div>
+        <input id="volume-slider" class="range" type="range" min="0" max="100" step="5" value="80">
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label">Platforms</div>
+      <div class="platform-list">
+        <div class="platform-group">
+          <div class="platform-item">
+            <span class="platform-name">
+              <span class="dot dot-wa"></span>
+              WhatsApp Web
+            </span>
+            <label class="switch switch-sm">
+              <input type="checkbox" id="toggle-whatsapp" aria-label="Monitor WhatsApp Web">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="platform-sound-row">
+            <select id="sound-whatsapp" class="select select-sm flex-1" aria-label="WhatsApp Web alarm sound"></select>
+            <button id="preview-whatsapp-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+          </div>
+        </div>
+        <div class="platform-group">
+          <div class="platform-item">
+            <span class="platform-name">
+              <span class="dot dot-tg"></span>
+              Telegram Web <span class="hint">(K &amp; A)</span>
+            </span>
+            <label class="switch switch-sm">
+              <input type="checkbox" id="toggle-telegram" aria-label="Monitor Telegram Web">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="platform-sound-row">
+            <select id="sound-telegram" class="select select-sm flex-1" aria-label="Telegram Web alarm sound"></select>
+            <button id="preview-telegram-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+          </div>
+        </div>
+        <div class="platform-group">
+          <div class="platform-item">
+            <span class="platform-name">
+              <span class="dot dot-fb"></span>
+              Messenger <span class="hint">(messenger.com)</span>
+            </span>
+            <label class="switch switch-sm">
+              <input type="checkbox" id="toggle-messenger" aria-label="Monitor Messenger">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="platform-sound-row">
+            <select id="sound-messenger" class="select select-sm flex-1" aria-label="Messenger alarm sound"></select>
+            <button id="preview-messenger-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+          </div>
+        </div>
+        <div class="platform-group platform-group-last">
+          <div class="platform-item">
+            <span class="platform-name">
+              <span class="dot dot-bs"></span>
+              FB Business Inbox
+            </span>
+            <label class="switch switch-sm">
+              <input type="checkbox" id="toggle-business" aria-label="Monitor Facebook Business Suite Inbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="platform-sound-row">
+            <select id="sound-business" class="select select-sm flex-1" aria-label="FB Business Inbox alarm sound"></select>
+            <button id="preview-business-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="monitored-count" class="muted">0 tabs monitored</span>
+      <button id="open-options-btn" class="link-btn" type="button">
+        Custom sound &amp; settings &rarr;
+      </button>
+    </footer>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/audio-store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

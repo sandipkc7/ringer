@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ringer Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div class="brand">
+        <img src="../../icons/icon-48.png" alt="Ringer icon" width="40" height="40" class="brand-icon">
+        <div>
+          <h1>Ringer Settings</h1>
+          <p class="subtitle">Configure continuous message alarms for WhatsApp Web &amp; Telegram Web.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="unlock-btn" class="btn btn-secondary" type="button">Test &amp; Unlock Audio</button>
+        <span id="save-toast" class="toast hidden" role="status">Saved</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Alarm Sound Presets</h2>
+      <p class="card-desc">Choose a built-in looping alarm tone or upload your own audio file below.</p>
+      <div id="preset-grid" class="preset-grid"></div>
+
+      <div class="control-row volume-row">
+        <label for="volume-slider" class="label">Alarm Volume</label>
+        <div class="volume-control">
+          <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="80">
+          <span id="volume-value" class="mono value-badge">80%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Custom Audio Upload</h2>
+      <p class="card-desc">
+        Upload an MP3, WAV, OGG, M4A, WEBM, AAC, or FLAC file (up to 10 MB). Stored locally in your browser via IndexedDB.
+      </p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload custom audio file">
+        <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.webm,.aac,.flac" class="hidden-input">
+        <div class="dropzone-text">
+          <strong>Click to choose an audio file</strong> or drag &amp; drop it here
+        </div>
+        <div class="muted small">Uploaded on this settings page so the file picker never closes the popup.</div>
+      </div>
+
+      <div id="upload-error" class="error-msg hidden" role="alert"></div>
+
+      <div id="custom-sound-card" class="custom-sound-card hidden">
+        <div>
+          <strong id="custom-name">Custom Sound</strong>
+          <div id="custom-meta" class="muted small"></div>
+        </div>
+        <div class="custom-actions">
+          <button id="use-custom-btn" class="btn btn-primary btn-sm" type="button">Use Custom</button>
+          <button id="preview-custom-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+          <button id="remove-custom-btn" class="btn btn-danger-outline btn-sm" type="button">Remove</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Detection Rules</h2>
+      <div class="settings-list">
+        <div class="setting-item">
+          <div>
+            <div class="label">Inactivity timeout on open tab (seconds)</div>
+            <div class="muted small">Triggers when the messaging tab is focused and you have not interacted for this long (5–3600s).</div>
+          </div>
+          <div class="timeout-control">
+            <input id="timeout-input" class="input-number" type="number" min="5" max="3600" step="5" value="60">
+            <div class="chip-row">
+              <button class="chip" data-timeout="15" type="button">15s</button>
+              <button class="chip" data-timeout="30" type="button">30s</button>
+              <button class="chip" data-timeout="60" type="button">60s</button>
+              <button class="chip" data-timeout="300" type="button">5m</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="label">Global alarm delay (seconds)</div>
+            <div class="muted small">Wait this many seconds after a trigger before sounding the alarm (0–300s). Cancelled automatically if you open and interact first.</div>
+          </div>
+          <div class="timeout-control">
+            <input id="delay-input" class="input-number" type="number" min="0" max="300" step="1" value="0">
+            <div class="chip-row">
+              <button class="chip" data-delay="0" type="button">0s</button>
+              <button class="chip" data-delay="5" type="button">5s</button>
+              <button class="chip" data-delay="10" type="button">10s</button>
+              <button class="chip" data-delay="30" type="button">30s</button>
+              <button class="chip" data-delay="60" type="button">60s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="label">Trigger immediately when Chrome window is unfocused</div>
+            <div class="muted small">Turn off if you keep chat visible on a second monitor and prefer waiting for the idle timeout.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="unfocused-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="label">Ignore muted chats</div>
+            <div class="muted small">Skips DOM and sidebar unread alerts from chats marked muted on WhatsApp or Telegram.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="muted-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="label">WhatsApp Web <span class="muted small">(web.whatsapp.com)</span></div>
+            <div class="muted small">Monitors tab title, active-chat messages, sidebar badges, and browser notifications.</div>
+            <div class="platform-sound-inline">
+              <label for="whatsapp-sound-select" class="small muted">Alarm sound:</label>
+              <select id="whatsapp-sound-select" class="select-compact"></select>
+              <button id="preview-whatsapp-sound-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="whatsapp-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="label">Telegram Web <span class="muted small">(web.telegram.org — K &amp; A)</span></div>
+            <div class="muted small">Monitors tab title, active-chat messages, sidebar badges, and browser notifications.</div>
+            <div class="platform-sound-inline">
+              <label for="telegram-sound-select" class="small muted">Alarm sound:</label>
+              <select id="telegram-sound-select" class="select-compact"></select>
+              <button id="preview-telegram-sound-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="telegram-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="label">Facebook Messenger <span class="muted small">(messenger.com &amp; facebook.com/messages/*)</span></div>
+            <div class="muted small">Monitors tab title, active-chat messages, sidebar unread status, and browser notifications.</div>
+            <div class="platform-sound-inline">
+              <label for="messenger-sound-select" class="small muted">Alarm sound:</label>
+              <select id="messenger-sound-select" class="select-compact"></select>
+              <button id="preview-messenger-sound-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="messenger-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="label">Meta Business Suite Inbox <span class="muted small">(business.facebook.com/*/inbox/*)</span></div>
+            <div class="muted small">Works across all pages/businesses (`asset_id`, `business_id`, `all`, `messenger`, `instagram`).</div>
+            <div class="platform-sound-inline">
+              <label for="business-sound-select" class="small muted">Alarm sound:</label>
+              <select id="business-sound-select" class="select-compact"></select>
+              <button id="preview-business-sound-btn" class="btn btn-secondary btn-sm" type="button">Test</button>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="business-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Recent Detection Log</h2>
+          <p class="card-desc">Privacy-safe: logs only timestamps, platform, signal type, tab ID, and outcome (never message text).</p>
+        </div>
+        <div class="log-controls">
+          <label class="inline-check">
+            <input type="checkbox" id="debug-log-toggle">
+            <span>Verbose debug logging</span>
+          </label>
+          <button id="clear-log-btn" class="btn btn-secondary btn-sm" type="button">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Platform</th>
+              <th>Signal</th>
+              <th>Tab</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            <tr>
+              <td colspan="5" class="muted empty-cell">No events logged yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/audio-store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

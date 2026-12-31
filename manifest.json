@@ -1,0 +1,120 @@
+{
+  "manifest_version": 3,
+  "name": "Ringer — Messaging Alarm",
+  "version": "1.0.0",
+  "description": "Triggers a continuous alarm when new messages arrive in WhatsApp Web or Telegram Web while the tab is in the background, unfocused, or inactive.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabs",
+    "offscreen",
+    "notifications",
+    "storage",
+    "alarms",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://web.telegram.org/*",
+    "https://www.messenger.com/*",
+    "https://messenger.com/*",
+    "https://www.facebook.com/*",
+    "https://business.facebook.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "action": {
+    "default_title": "Ringer — Messaging Alarm",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*",
+        "https://www.messenger.com/*",
+        "https://messenger.com/*",
+        "https://www.facebook.com/messages/*",
+        "https://business.facebook.com/latest/inbox/*",
+        "https://business.facebook.com/*/inbox/*"
+      ],
+      "js": [
+        "src/content/notification-hook.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/platform-matcher.js",
+        "src/shared/unread-tracker.js",
+        "src/shared/activity-policy.js",
+        "src/content/adapters/whatsapp.js",
+        "src/content/core.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.telegram.org/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/platform-matcher.js",
+        "src/shared/unread-tracker.js",
+        "src/shared/activity-policy.js",
+        "src/content/adapters/telegram.js",
+        "src/content/core.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.messenger.com/*",
+        "https://messenger.com/*",
+        "https://www.facebook.com/messages/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/platform-matcher.js",
+        "src/shared/unread-tracker.js",
+        "src/shared/activity-policy.js",
+        "src/content/adapters/messenger.js",
+        "src/content/core.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://business.facebook.com/latest/inbox/*",
+        "https://business.facebook.com/*/inbox/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/platform-matcher.js",
+        "src/shared/unread-tracker.js",
+        "src/shared/activity-policy.js",
+        "src/content/adapters/business.js",
+        "src/content/core.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
